@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import type { Paper } from '../types';
 import { COLUMNS } from '../types';
+import { safeExternalUrl } from '../url';
 
 interface Props {
   papers: Paper[];
@@ -96,7 +97,7 @@ const Card = memo(function Card({
               待补 {missing} 项
             </span>
           )}
-          {p.extractNote && (
+          {(p.extractNote || safeExternalUrl(p.sourceUrl)) && (
             <span className="inline-flex h-5 items-center rounded-full bg-[#eef1ff] px-2 text-[11px] leading-none text-[#3d5afe]">
               可核对原文
             </span>

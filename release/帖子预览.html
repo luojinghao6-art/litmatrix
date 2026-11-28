@@ -66,7 +66,7 @@ pre.paste{white-space:pre-wrap;word-break:break-word;
 <div class="related">关联比赛：2026 Qoder 高校创造力大赛</div>
 <div class="hint">这是本地模拟的天池帖子页。天池编辑器是富文本，Markdown 的加粗星号和反引号粘进去不会渲染，会原样露出来。下面这版已按纯文本清理，可直接复制粘贴。</div>
 <div class="body">
-<p>所属赛道：StudyHack 学习科研<br>作品形态：网页应用（线上为纯前端静态版，手机浏览器可直接用）<br>在线体验：<a href="https://litmatrix-f153fs1tfng.qoder.zone" target="_blank">https://litmatrix-f153fs1tfng.qoder.zone</a><br>源码仓库：<a href="https://github.com/luojinghao6-art/litmatrix" target="_blank">https://github.com/luojinghao6-art/litmatrix</a><br>源码快照：release/LitMatrix-源码快照-2026-11-28.zip（94 个文件，SHA-256：74166fdc0d60932400d688d2f0a082b5d5e9efee5bff2274d25e6519e2f11ed1）<br>Qoder 账号：01a20245-7433-7da7-8fae-ce3f4d8b5f7b<br>团队成员：罗靖皓（东北林业大学 · 人工智能）个人参赛</p>
+<p>所属赛道：StudyHack 学习科研<br>作品形态：网页应用（线上为纯前端静态版，手机浏览器可直接用）<br>在线体验：<a href="https://litmatrix-f153fs1tfng.qoder.zone" target="_blank">https://litmatrix-f153fs1tfng.qoder.zone</a><br>源码仓库：<a href="https://github.com/luojinghao6-art/litmatrix" target="_blank">https://github.com/luojinghao6-art/litmatrix</a><br>源码快照：release/LitMatrix-源码快照-2026-11-28-v5.1.zip（98 个文件，SHA-256：af17a5e49add1d53c00444f8c006fd5baa17e8d762ea897af063baa0b1f46e1a）<br>Qoder 账号：01a20245-7433-7da7-8fae-ce3f4d8b5f7b<br>团队成员：罗靖皓（东北林业大学 · 人工智能）个人参赛</p>
 <h2>一、自我介绍</h2>
 <p>我是东北林业大学人工智能专业的学生。写开题报告和文献综述时，最耗神的不是读论文，而是读完十几篇之后记不清：谁用了什么方法、在哪个数据集上、比谁高多少、局限在哪。笔记软件能存摘要，但没法横向对比；文献管理工具能管引用，但不管内容。所以我把这个重复劳动做成了一个工具。</p>
 <h2>二、作品是什么</h2>
@@ -104,6 +104,7 @@ pre.paste{white-space:pre-wrap;word-break:break-word;
 <p>发布记录（Qoder 自己执行 build + Qoder Sites prepare/publish）：</p>
 <ul><li>actionId：f4b72bd5-3cf8-43c6-a2ad-c1edbab4fcb7</li><li>deploymentId：01a21fcf-667c-7eca-a030-05232de13d77</li><li>releaseId：01a21fcf-c235-73b6-81b0-ae86455e8e24</li><li>artifactSha256：6ce9004ebb00801913cf7ee45c2a36d1d5f4d9378bef0f871d94e1b5419e5fe0</li><li>线上 index-chcuhYo6.js / index-W7WEeNdf.css 与本地 dist 逐字节一致</li><li>上一版（回滚参照）deploymentId：01a21851-2874-7045-b65f-ce2ee1fb6987</li></ul>
 <p>验收：tsc --noEmit 与 npm run build 全绿（主包 200.22 kB，gzip 66.10 kB）；无头浏览器实测桌面 1440 与手机 390 / 375 均无横向溢出、零 JS 报错；线上站点首屏主张、8 张卡、7 篇字段完整、AI 与分享保持禁用、详情证据区全部就位。</p>
+<p>发帖前又按复核意见修了两处细节（工单11）：内置样例的「抽取方式」改为按来源显示「人工整理样例」（原先写「本地规则 / PDF 解析」与下方「人工整理数据」自相矛盾）；卡片「可核对原文」徽标的条件由仅看 extractNote 改成同时接受合法 sourceUrl，8 篇样例都有 arXiv 链接，三枚徽标这才名副其实。重新构建并发布 v5.1（deploymentId 01a2212d-138e-7d1f-be90-aab310823ce9，artifactSha256 9b023619…，主包 index-Ccnjf7pR.js 200.37 kB），并打出 v5.1 源码快照。</p>
 <h2>六、几个设计取舍</h2>
 <ol><li>线上纯静态、本地优先</li></ol>
 <p>Qoder Sites 不能托管独立的 Go 进程，所以线上只发前端静态版：不登录、不上传，数据只在本机。AI 抽取和分享作为「本机可选后端」保留：AI 开关默认关闭，分享入口在未配置后端时禁用；这样评委打开就能用，也不会因为后端不可达而白屏。</p>
@@ -115,7 +116,7 @@ pre.paste{white-space:pre-wrap;word-break:break-word;
 <p>线上静态版不建账号、不上传；PDF 文件本身不离开浏览器。只有在本机启动后端并主动打开 AI 增强时，解析出的文本（前 6 页；后端还会截断到 16000 字符）才会发到后端，并可能转发给模型服务；这一点在界面上明确写出。</p>
 <h2>附：过程截图（源文件在 app/scripts/shots/qoder-process/，已一并放进源码快照，发帖时作为附件上传）</h2>
 <ol><li>01-session.png：Qoder 会话与任务列表</li><li>02-backend-15.png：后端 15 条加固完成，43 个测试全绿</li><li>03-frontend-9.png：前端第一批 9 条修复</li><li>04-three-fixes.png：第二批 3 条收尾</li><li>05-deploy.png：Qoder Sites 发布结果（actionId / deploymentId / 线上资源校验）</li><li>06-snapshot.png：源码快照打包与完整性核对</li><li>07-model.png：Qoder 自定义模型 DeepSeek V4.1 Flash (Zen)</li><li>v5/01-home-desktop.png：新版首屏（价值主张 + 三步流程 + 卡片列表）</li><li>v5/03b-detail-evidence.png：详情面板的「来源与依据」</li><li>v5/06-compare.png：并排对比页（2 篇论文 · 9 个维度）</li><li>v5/02-home-mobile.png：手机端首页</li></ol>
-<p>（源码仓库：<a href="https://github.com/luojinghao6-art/litmatrix" target="_blank">https://github.com/luojinghao6-art/litmatrix</a> ；源码快照：release/LitMatrix-源码快照-2026-11-28.zip + .sha256 + SNAPSHOT-MANIFEST.md；开发过程详见 app/docs/Qoder-开发过程.md。）</p>
+<p>（源码仓库：<a href="https://github.com/luojinghao6-art/litmatrix" target="_blank">https://github.com/luojinghao6-art/litmatrix</a> ；源码快照：release/LitMatrix-源码快照-2026-11-28-v5.1.zip + .sha256 + SNAPSHOT-MANIFEST.md；开发过程详见 app/docs/Qoder-开发过程.md。）</p>
 <div class="gallery"><figure class="shot"><img src="shots/01-session.png" alt="Qoder 会话与任务列表" loading="lazy"><figcaption>Qoder 会话与任务列表</figcaption></figure>
 <figure class="shot"><img src="shots/02-backend-15.png" alt="后端 15 条加固完成，43 个测试全绿" loading="lazy"><figcaption>后端 15 条加固完成，43 个测试全绿</figcaption></figure>
 <figure class="shot"><img src="shots/03-frontend-9.png" alt="前端第一批 9 条修复" loading="lazy"><figcaption>前端第一批 9 条修复</figcaption></figure>
@@ -130,7 +131,7 @@ pre.paste{white-space:pre-wrap;word-break:break-word;
 作品形态：网页应用（线上为纯前端静态版，手机浏览器可直接用）
 在线体验：https://litmatrix-f153fs1tfng.qoder.zone
 源码仓库：https://github.com/luojinghao6-art/litmatrix
-源码快照：release/LitMatrix-源码快照-2026-11-28.zip（94 个文件，SHA-256：74166fdc0d60932400d688d2f0a082b5d5e9efee5bff2274d25e6519e2f11ed1）
+源码快照：release/LitMatrix-源码快照-2026-11-28-v5.1.zip（98 个文件，SHA-256：af17a5e49add1d53c00444f8c006fd5baa17e8d762ea897af063baa0b1f46e1a）
 Qoder 账号：01a20245-7433-7da7-8fae-ce3f4d8b5f7b
 团队成员：罗靖皓（东北林业大学 · 人工智能）个人参赛
 
@@ -214,6 +215,8 @@ Qoder 侧使用的是自定义模型 DeepSeek V4.1 Flash (Zen)；该网关要求
 - 上一版（回滚参照）deploymentId：01a21851-2874-7045-b65f-ce2ee1fb6987
 验收：tsc --noEmit 与 npm run build 全绿（主包 200.22 kB，gzip 66.10 kB）；无头浏览器实测桌面 1440 与手机 390 / 375 均无横向溢出、零 JS 报错；线上站点首屏主张、8 张卡、7 篇字段完整、AI 与分享保持禁用、详情证据区全部就位。
 
+发帖前又按复核意见修了两处细节（工单11）：内置样例的「抽取方式」改为按来源显示「人工整理样例」（原先写「本地规则 / PDF 解析」与下方「人工整理数据」自相矛盾）；卡片「可核对原文」徽标的条件由仅看 extractNote 改成同时接受合法 sourceUrl，8 篇样例都有 arXiv 链接，三枚徽标这才名副其实。重新构建并发布 v5.1（deploymentId 01a2212d-138e-7d1f-be90-aab310823ce9，artifactSha256 9b023619…，主包 index-Ccnjf7pR.js 200.37 kB），并打出 v5.1 源码快照。
+
 六、几个设计取舍
 1. 线上纯静态、本地优先
 Qoder Sites 不能托管独立的 Go 进程，所以线上只发前端静态版：不登录、不上传，数据只在本机。AI 抽取和分享作为「本机可选后端」保留：AI 开关默认关闭，分享入口在未配置后端时禁用；这样评委打开就能用，也不会因为后端不可达而白屏。
@@ -237,7 +240,7 @@ Qoder Sites 不能托管独立的 Go 进程，所以线上只发前端静态版�
 10. `v5/06-compare.png`：并排对比页（2 篇论文 · 9 个维度）
 11. `v5/02-home-mobile.png`：手机端首页
 
-（源码仓库：https://github.com/luojinghao6-art/litmatrix ；源码快照：release/LitMatrix-源码快照-2026-11-28.zip + .sha256 + SNAPSHOT-MANIFEST.md；开发过程详见 app/docs/Qoder-开发过程.md。）
+（源码仓库：https://github.com/luojinghao6-art/litmatrix ；源码快照：release/LitMatrix-源码快照-2026-11-28-v5.1.zip + .sha256 + SNAPSHOT-MANIFEST.md；开发过程详见 app/docs/Qoder-开发过程.md。）
 </pre></div></div>
 </div>
 <div class="lb" id="lb" onclick="this.style.display='none'"><img alt=""></div>

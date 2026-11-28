@@ -21,6 +21,14 @@ const SOURCE_LABEL: Record<Paper['source'], string> = {
   manual: '手动录入',
 };
 
+/** 抽取方式展示：AI 优先，其次按来源区分，PDF 解析兜底 */
+function extractModeLabel(p: Paper): string {
+  if (p.extractMode === 'ai') return 'AI 增强抽取';
+  if (p.source === 'sample') return '人工整理样例';
+  if (p.source === 'manual') return '手动录入';
+  return '本地规则 / PDF 解析';
+}
+
 /** 链接只展示「域名 + 路径」，过长截断；相对路径原样 */
 const displayUrl = (href: string) => {
   let label = href;
@@ -232,10 +240,10 @@ export default function DetailPanel({ paper, onClose, onChange, onDelete }: Prop
                 <span className="text-[#8f8f88]">抽取方式</span>
                 {paper.extractMode === 'ai' ? (
                   <span className="inline-flex h-5 items-center rounded-full bg-[#eef1ff] px-2 text-[11px] font-medium leading-none text-[#3d5afe]">
-                    AI 增强抽取
+                    {extractModeLabel(paper)}
                   </span>
                 ) : (
-                  <span>本地规则 / PDF 解析</span>
+                  <span>{extractModeLabel(paper)}</span>
                 )}
               </div>
 

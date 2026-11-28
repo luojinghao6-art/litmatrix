@@ -1,5 +1,41 @@
 # 部署记录
 
+## 2026-11-28 16:03（本地时间）· 发布 v5.1（工单11 两处可信度小修）
+
+### 构建
+
+| 项 | 值 |
+| --- | --- |
+| 命令 | `cd app && npm run build` |
+| 结果 | 退出码 0，`✓ built in 1.02s`，无报错 |
+| 主包 | `index-Ccnjf7pR.js` 200.37 kB（gzip 66.14 kB） |
+| 样式 | `index-W7WEeNdf.css` 34.10 kB（gzip 7.41 kB，与 v5 相同） |
+
+### 发布方式
+
+- 复用会话工作目录内暂存 `litmatrix-deploy/dist`：先删除旧 dist，再放入 `app/dist` 完整副本（`diff -r` 一致），不含源码
+- `projectRoot` = 会话根目录，`webDirectory` = `litmatrix-deploy/dist`，`spa: true`，复用既有 projectId / siteId，访问策略保持 `public`
+
+### 发布结果
+
+| 项 | 值 |
+| --- | --- |
+| actionId | `63cfce01-e561-4a09-b215-71a9d312d51d` |
+| deploymentId | `01a2212d-138e-7d1f-be90-aab310823ce9` |
+| releaseId | `01a2212d-4540-7e2c-8c29-feecb233b8f8` |
+| artifactSha256 | `9b023619f026ef97c6eb6c9311f5530596b093b5dcbe8d371dc6c1c572eb19be` |
+| indexSha256（index.html） | `cd327ccdf2816281b28462e87e1a5d064a0ca836dec090aad90015d7d73b8eff` |
+| 公网 URL | https://litmatrix-f153fs1tfng.qoder.zone |
+| 发布状态 | `published: true`，`readiness: publication_completed`，无 blockers |
+
+上一版（回滚参照）：deploymentId `01a21fcf-667c-7eca-a030-05232de13d77`，releaseId `01a21fcf-c235-73b6-81b0-ae86455e8e24`。
+
+### 线上资源（与本地 dist 逐字节一致）
+
+- `/assets/index-Ccnjf7pR.js`（HTTP 200，sha256 `6f4970e14d326dff74a728b2658ab0073683a0dd0520f4c39439d1ba392e26b2`）
+- `/assets/index-W7WEeNdf.css`（HTTP 200，sha256 `4da25e2c66afbef0f3f77b1fdf0aeda2d54971c015c530c62a936d8ddd107593`）
+- 线上 index.html 因平台注入「Made with Qoder」水印脚本，服务端 sha256 为 `b07ee19cdb3c85d783ca14ae01f0cbc7f5eb8c10959ef0549d37dd877aa1bedb`，本地与描述符为 `cd327ccd…8eff`（仅水印差异）
+
 ## 2026-11-28 09:41（本地时间）· 发布 v5（工单7 首屏/卡片 + 工单8 证据区/对比页）
 
 ### 构建
