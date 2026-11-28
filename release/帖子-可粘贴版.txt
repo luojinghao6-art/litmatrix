@@ -1,0 +1,114 @@
+【StudyHack】文献矩阵 LitMatrix：把一堆论文 PDF 变成一张能对比的表｜2026 Qoder 高校创造力大赛
+
+所属赛道：StudyHack 学习科研
+作品形态：网页应用（线上为纯前端静态版，手机浏览器可直接用）
+在线体验：https://litmatrix-f153fs1tfng.qoder.zone
+源码仓库：https://github.com/luojinghao6-art/litmatrix
+源码快照：release/LitMatrix-源码快照-2026-11-28.zip（94 个文件，SHA-256：74166fdc0d60932400d688d2f0a082b5d5e9efee5bff2274d25e6519e2f11ed1）
+Qoder 账号：01a20245-7433-7da7-8fae-ce3f4d8b5f7b
+团队成员：罗靖皓（东北林业大学 · 人工智能）个人参赛
+
+一、自我介绍
+我是东北林业大学人工智能专业的学生。写开题报告和文献综述时，最耗神的不是读论文，而是读完十几篇之后记不清：谁用了什么方法、在哪个数据集上、比谁高多少、局限在哪。笔记软件能存摘要，但没法横向对比；文献管理工具能管引用，但不管内容。所以我把这个重复劳动做成了一个工具。
+
+二、作品是什么
+LitMatrix 是一个网页版的文献矩阵工具：把一批论文变成一组能横向对比的卡片，再导出成表。
+
+打开就是 8 篇样例论文的卡片列表：7 篇是「视觉 Transformer × 医学影像」，含 TransUNet、UNETR、Swin UNETR、Medical Transformer（MedT）、MedViT、少样本分割的 Cross Attention Transformer 与一篇医学分割综述；另 1 篇是无预训练 ViT 的通用图像分类研究（FoVer，CIFAR 基准）。九个维度：题目、年份、作者、研究问题、方法、数据集、指标与结果、主要结论、局限。
+
+自己的论文可以拖 PDF 进来，浏览器内用 pdf.js 提取文本，再用规则预填字段；抽不准的字段点一下就能改。勾选 2–3 篇进入并排对比，最后一键导出 CSV / Markdown / BibTeX。
+
+线上是纯前端静态版：打开即用，数据只存在本机浏览器 localStorage，不上传任何服务器。AI 增强抽取和「保存并分享」需要连本机 Go 后端，而线上构建没有注入后端地址（VITE_API_BASE），所以这两个入口在线上产物里是硬禁用（置灰、点不开）；即便访客在本机启动后端，线上版本也无法启用，要用则需自行带后端地址构建。本地的数据、编辑、对比和三种导出不受影响。
+
+三、为什么做
+文献综述的核心动作是「横向比较」，但现在没有工具把这个动作做成一个界面：
+- 笔记工具是纵向的：一篇一篇记，记完还是散点。
+- 引用管理工具管的是元数据和格式，不管研究问题和方法。
+- 直接丢给大模型，得到的是总结，不是可核对的表。
+所以我想做的不是「帮你读论文」，而是「把读过的论文摆成一张能一眼看出差异的表」。评委会看到的是一个真实的学习场景：开题前一周，桌上摊着二十个 PDF。
+
+四、怎么用（5 步以内）
+1. 打开链接，首屏就是 8 篇样例论文的卡片列表，不用登录、不用上传。
+2. 点「添加论文」，把 PDF 拖进来（或直接粘贴摘要）。
+3. 点任意卡片，右侧滑出详情面板，9 个字段纵向排开；不准的字段点一下直接改，失焦自动保存。
+4. 勾选 2–3 篇，页面底部浮出「并排对比」，点进去按维度横向看差异。
+5. 点「导出 ▾」，选 CSV / Markdown 或 BibTeX，拿去写综述或贴进笔记。
+
+五、怎么用 Qoder 做出来的
+整个作品的代码、构建、测试、打包和 Qoder Sites 部署由 Qoder 编码代理完成；我负责任务拆解、组织评审和最终验收。真实过程如下：
+
+1）2026-11-22：从零搭前端
+需求交给 Qoder：Vite + React + TypeScript + Tailwind，纯前端；首屏内置 8 篇样例；9 个字段；PDF 解析；三种导出；2–3 篇并排对比；localStorage 持久化；中文界面。Qoder 先给实现计划，再拆组件、写类型和样例数据，完成矩阵表、工具栏、对比视图、详情抽屉和移动端卡片。
+
+2）2026-11-22：加 Go 后端、AI 抽取与分享
+Qoder 新建 Go 后端（标准库 net/http + 纯 Go SQLite）：POST /api/extract 做 OpenAI 兼容的字段抽取，POST /api/matrix 保存并生成分享码，GET /api/matrix/{code} 公开只读。前端加 AI 增强开关（默认关闭，失败自动回退本地规则）和只读分享页。
+
+3）2026-11-25：十方审计后端 15 条加固
+我组织了一轮「能安全部署公网」的十方审计，Qoder 逐条落地：写接口 Bearer 鉴权（未配置时只放行 127.0.0.1）、默认监听回环、可信代理与 XFF 右起不可信 hop、CORS 默认本机模式、JSON-only 415、限流清理与条目上限、幂等键绑定请求体 sha256、分享码 6→10 位、关闭 HTML 转义与 256KiB 落库上限、拒绝拖尾 JSON、updatedAt/year 范围、sourceUrl 只放 http/https、SQLite 读写分离、优雅关闭 100 秒、日志脱敏。结果：go vet 干净，go test -count=1 43 个测试全绿（12 个端到端 + 24 个安全 + 7 个服务/存储），新增 security_test.go。
+
+4）2026-11-25：前端两批修复
+第一批 9 条：AI 开启时的隐私文案、关闭弹窗时中断在途 AI 请求（已完成的结果不再入库；本地 PDF 解析本身不可中止）、双击防重、批量 AI 可取消、动态 import 兜底、保存中禁止 Esc 关窗、9 字段分享文案、分享页 BibTeX、首屏静态骨架。
+第二批 3 条：单篇 AI 预算与后端 90 秒对齐（100 秒/篇，整批封顶 600 秒）、后端关停宽限 10→100 秒（可用 SHUTDOWN_GRACE_SECONDS 覆盖）、桌面/移动只挂载当前断点的一份 DOM。
+Qoder 还用 Puppeteer 做了无头浏览器交互自测（脚本见 app/scripts/verify-*.mts），覆盖上传文案、跳过 AI、保存中禁止关闭、分享链接等场景；tsc --noEmit 与 npm run build 均 0 报错。
+
+5）2026-11-25：Qoder Sites 部署
+Qoder 自己执行 npm run build，用 Qoder Sites 的 prepare_site / publish_site 发布到现有站点（public）。由于 Sites 要求 projectRoot 位于当前会话工作目录内，本次在会话目录内用一份 app/dist 完整副本作为发布目录（源码未复制、未改业务代码），发布记录：
+- actionId：2821a096-d998-4b2b-9e6d-12628456c532
+- deploymentId：01a21851-2874-7045-b65f-ce2ee1fb6987
+- releaseId：01a21851-58ee-7754-8c97-62b44d5f80e7
+- artifactSha256：fb95fb913400d6a52325d60a41726dfd8afcf0fc59be8754c0816ecdb074e21e
+- 上一版（回滚参照）deploymentId：01a2130c-d7b7-7970-a6c4-f4cf7b4c2d10
+- 公网 URL：https://litmatrix-f153fs1tfng.qoder.zone
+- 线上 index-Cz4LWhsK.js（sha256 3f6221a6…）与 index-AkrH48Jo.css（sha256 086032d8…）和本地 dist 逐字节一致；线上 index.html 与本地描述符的差异仅为平台注入的「Made with Qoder」水印脚本（本地 2082d85d… / 线上 05d23a3d…）。
+
+Qoder 侧使用的是自定义模型 DeepSeek V4.1 Flash (Zen)；该网关要求自定义请求头，Qoder 客户端通过本地 8798 代理补齐 x-opencode-session。这与作品后端的 LLM 配置是两套东西，作品后端直连 OpenCode Zen，不依赖 8798。
+
+6）2026-11-26：按验收反馈重做前端
+发布后我按真实使用路径走了一遍，发现两个问题：
+- 矩阵把 9 个维度挤在一屏里，读一篇论文要左右扫视，「指标与结果」和「局限」反而在最右边；
+- 样例数据的「指标与结果」8 篇全部是「见原文」，「局限」6 篇是「摘要未提及」——最值钱的两列是空的。
+
+于是把主视图从表格改成「论文卡片列表 + 右侧详情面板」：卡片只露题目、年份作者、指标、局限四行，点开在右侧 480px 面板里纵向编辑 9 个字段，失焦自动保存；表格保留为次要视图，题干列横向滚动时固定。手机端用同一套卡片，详情是全屏页。
+样例数据改成从论文正文结果表核出来的真实数字（TransUNet ACDC 89.71%、UNETR BTCV 0.899、Swin UNETR BraTS ET 0.853 / WT 0.927 / TC 0.876、MedT / CAT / MedViT / FoVer 同样按原文表格补齐），数据集写进数据集列，指标列只留数字。
+这些改动仍然全部由 Qoder 完成，我只提出问题、核数据、验收。
+
+7）2026-11-28：按第二轮评审再做一轮界面强化
+我又按评委视角过了一遍，问题变成「第一眼看不出作品主张」和「证据链看不到」。于是给 Qoder 下了一组工单（工单7 / 8 / 8b / 9 / 10，全部保留在仓库里）：
+- 首屏加价值主张区：一句「把论文 PDF 变成可编辑、可对比、可导出的研究矩阵」，配三步流程和动态的「N 篇论文 · M 篇字段完整」；
+- 卡片成为绝对主角：题目 → 年份·数据集 → 指标（加粗、tabular-nums）→ 局限 → 来源 / 完整度 / 可核对原文 三枚徽标；
+- 详情面板新增「来源与依据」只读区：来源、经 safeExternalUrl 过滤的原文链接、抽取依据（样例 / 手动 / PDF 分别给出说明）、原文摘要、抽取方式（本地规则，或 AI 增强成功时由 enhance.ts 写入 extractMode）；
+- 对比页加「N 篇论文 · 9 个维度」信息条、两行表头（题目 + 年份·数据集）、指标行强调、表头 sticky；
+- 顺手修了「指标是 — 却算字段完整」的判定（纯占位符号一律算缺失）。
+发布记录（Qoder 自己执行 build + Qoder Sites prepare/publish）：
+- actionId：f4b72bd5-3cf8-43c6-a2ad-c1edbab4fcb7
+- deploymentId：01a21fcf-667c-7eca-a030-05232de13d77
+- releaseId：01a21fcf-c235-73b6-81b0-ae86455e8e24
+- artifactSha256：6ce9004ebb00801913cf7ee45c2a36d1d5f4d9378bef0f871d94e1b5419e5fe0
+- 线上 index-chcuhYo6.js / index-W7WEeNdf.css 与本地 dist 逐字节一致
+- 上一版（回滚参照）deploymentId：01a21851-2874-7045-b65f-ce2ee1fb6987
+验收：tsc --noEmit 与 npm run build 全绿（主包 200.22 kB，gzip 66.10 kB）；无头浏览器实测桌面 1440 与手机 390 / 375 均无横向溢出、零 JS 报错；线上站点首屏主张、8 张卡、7 篇字段完整、AI 与分享保持禁用、详情证据区全部就位。
+
+六、几个设计取舍
+1. 线上纯静态、本地优先
+Qoder Sites 不能托管独立的 Go 进程，所以线上只发前端静态版：不登录、不上传，数据只在本机。AI 抽取和分享作为「本机可选后端」保留：AI 开关默认关闭，分享入口在未配置后端时禁用；这样评委打开就能用，也不会因为后端不可达而白屏。
+2. AI 只是增强，失败必须能退
+没有模型或后端不可达时，自动回退本地规则；批量上传可「跳过 AI」或关闭弹窗（会中断在途 AI 请求，本地解析不可中止、其结果不再入库）；单篇 100 秒、整批封顶 600 秒，宁可退本地也不无限等。
+3. 安全边界写进代码
+后端默认只监听 127.0.0.1；未配置 API_TOKEN 时写接口只允许本机，远程 401；分享码 10 位；sourceUrl 只允许 http/https；前端详情链接也做了 safeExternalUrl，javascript:/data: 不渲染。
+4. 数据隐私
+线上静态版不建账号、不上传；PDF 文件本身不离开浏览器。只有在本机启动后端并主动打开 AI 增强时，解析出的文本（前 6 页；后端还会截断到 16000 字符）才会发到后端，并可能转发给模型服务；这一点在界面上明确写出。
+
+附：过程截图（源文件在 app/scripts/shots/qoder-process/，已一并放进源码快照，发帖时作为附件上传）
+1. 01-session.png：Qoder 会话与任务列表
+2. 02-backend-15.png：后端 15 条加固完成，43 个测试全绿
+3. 03-frontend-9.png：前端第一批 9 条修复
+4. 04-three-fixes.png：第二批 3 条收尾
+5. 05-deploy.png：Qoder Sites 发布结果（actionId / deploymentId / 线上资源校验）
+6. 06-snapshot.png：源码快照打包与完整性核对
+7. 07-model.png：Qoder 自定义模型 DeepSeek V4.1 Flash (Zen)
+8. v5/01-home-desktop.png：新版首屏（价值主张 + 三步流程 + 卡片列表）
+9. v5/03b-detail-evidence.png：详情面板的「来源与依据」
+10. v5/06-compare.png：并排对比页（2 篇论文 · 9 个维度）
+11. v5/02-home-mobile.png：手机端首页
+
+（源码仓库：https://github.com/luojinghao6-art/litmatrix ；源码快照：release/LitMatrix-源码快照-2026-11-28.zip + .sha256 + SNAPSHOT-MANIFEST.md；开发过程详见 app/docs/Qoder-开发过程.md。）

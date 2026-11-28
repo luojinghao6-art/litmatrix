@@ -1,0 +1,20 @@
+# ---------- Go 后端 ----------
+server/bin/
+server/server.exe
+server/data.db
+server/data.db-shm
+server/data.db-wal
+server/.env
+
+# ---------- 前端 ----------
+node_modules/
+app/dist/
+app/node_modules/
+*.local
+app/.env
+app/.env.local
+
+# ---------- 杂项 ----------
+.DS_Store
+Thumbs.db
+*.log

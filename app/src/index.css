@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+html {
+  font-family: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", sans-serif;
+}
+
+/* 矩阵单元格内的输入框：去边框、透明底，聚焦时高亮；长内容限高 96px 内部滚动 */
+.cell-input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+  resize: none;
+  outline: none;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.cell-input:hover {
+  border-color: #cbd5e1;
+}
+.cell-input:focus {
+  border-color: #6366f1;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+/* 行内悬停才出现的铅笔（可编辑提示） */
+.matrix-row .pencil {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.matrix-row:hover .pencil,
+.matrix-row:focus-within .pencil {
+  opacity: 1;
+}
+
+/* 勾选中的行：整行淡靛蓝底 + 首列 3px 标记条 */
+.matrix-row[data-selected="true"] > td {
+  background-color: #eef2ff;
+}
+.matrix-row[data-selected="true"] > td:first-child {
+  background-color: #e0e7ff;
+  box-shadow: inset 3px 0 0 0 #4f46e5;
+}
+/* 新添加行高亮时，首列跟随变色，避免粘性列露白底 */
+.matrix-row.bg-amber-50 > td:first-child {
+  background-color: #fffbeb;
+}
+
+/* 细滚动条 */
+.thin-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}

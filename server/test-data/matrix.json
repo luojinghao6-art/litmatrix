@@ -1,0 +1,28 @@
+{
+  "papers": [
+    {
+      "id": "s1",
+      "title": "TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation",
+      "year": "2021",
+      "authors": "Jieneng Chen, Yunqing Wang 等",
+      "researchQuestion": "CNN 难以建模全局上下文，是否可用 Transformer 补齐长程依赖？",
+      "method": "Transformer + U-Net",
+      "dataset": "ACDC",
+      "metrics": "Dice 84.68%（见原文）",
+      "conclusion": "在 ACDC 分割任务上优于纯 CNN 基线",
+      "limitations": "缺少大规模预训练时收益下降",
+      "source": "sample",
+      "updatedAt": 1700000000000
+    },
+    {
+      "title": "UNETR: Transformers for 3D Medical Image Segmentation",
+      "year": "2021",
+      "authors": "Ali Hatamizadeh",
+      "method": "3D Transformer",
+      "dataset": "MSD",
+      "nestedWeird": { "should": "be dropped" },
+      "countNumber": 12,
+      "source": "wechat"
+    }
+  ]
+}

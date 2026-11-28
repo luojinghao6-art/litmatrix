@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>文献矩阵 LitMatrix · 把一堆 PDF 变成一张能对比的表</title>
+    <meta name="description" content="面向大学生/研究生的文献综述工具：上传论文 PDF 自动生成可对比、可编辑、可导出的文献矩阵。" />
+    <style>
+      /* 首屏骨架：纯 HTML/CSS，JS 未加载或弱网时不白屏（React 挂载后整块被替换） */
+      html,
+      body {
+        margin: 0;
+      }
+      #boot {
+        min-height: 100vh;
+        background: #f8fafc;
+        color: #0f172a;
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC',
+          'Microsoft YaHei', sans-serif;
+      }
+      #boot .b-head {
+        background: #fff;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      #boot .b-wrap {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 16px 24px;
+      }
+      #boot h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #boot h1 span {
+        color: #4f46e5;
+      }
+      #boot .b-sub {
+        margin: 4px 0 0;
+        color: #475569;
+        font-size: 13px;
+      }
+      #boot .b-load {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 16px 0 12px;
+        color: #64748b;
+        font-size: 12px;
+      }
+      #boot .b-dot {
+        width: 14px;
+        height: 14px;
+        border: 2px solid #cbd5e1;
+        border-top-color: #4f46e5;
+        border-radius: 50%;
+        animation: b-spin 0.9s linear infinite;
+      }
+      #boot .b-bar {
+        height: 36px;
+        margin: 0 0 12px;
+        border-radius: 8px;
+        background: #e8edf4;
+        animation: b-pulse 1.4s ease-in-out infinite;
+      }
+      #boot .b-grid {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      #boot .b-row {
+        display: grid;
+        grid-template-columns: 2fr 0.9fr 1.4fr 1.2fr 1fr 1fr 0.9fr 1.1fr 1.2fr;
+      }
+      #boot .b-th,
+      #boot .b-td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #eef2f7;
+      }
+      #boot .b-th {
+        background: #f1f5f9;
+        padding: 12px;
+      }
+      #boot .b-th i,
+      #boot .b-cell {
+        display: block;
+        height: 12px;
+        border-radius: 6px;
+        background: #e2e8f0;
+        animation: b-pulse 1.4s ease-in-out infinite;
+      }
+      #boot .b-th i {
+        width: 60%;
+        height: 10px;
+        background: #cbd5e1;
+      }
+      #boot .b-cell {
+        width: 80%;
+      }
+      #boot .b-row:nth-child(odd) .b-cell {
+        width: 65%;
+      }
+      #boot .b-row:nth-child(3n) .b-cell {
+        width: 90%;
+      }
+      #boot .b-foot {
+        margin: 16px 0 0;
+        color: #94a3b8;
+        font-size: 12px;
+        text-align: center;
+      }
+      #boot noscript p {
+        margin: 0;
+        padding: 12px 24px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      @keyframes b-pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @keyframes b-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot .b-bar,
+        #boot .b-th i,
+        #boot .b-cell,
+        #boot .b-dot {
+          animation: none;
+        }
+      }
+      @media (max-width: 767px) {
+        #boot .b-grid {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot" aria-busy="true">
+        <header class="b-head">
+          <div class="b-wrap">
+            <h1>文献矩阵 <span>LitMatrix</span></h1>
+            <p class="b-sub">把一堆论文 PDF 变成一张可横向对比的矩阵表</p>
+          </div>
+        </header>
+        <div class="b-wrap">
+          <div class="b-load"><span class="b-dot"></span>正在加载界面…</div>
+          <noscript>
+            <p>需要启用 JavaScript 才能使用文献矩阵。你的浏览器当前禁用了脚本。</p>
+          </noscript>
+          <div class="b-bar"></div>
+          <div class="b-grid" aria-hidden="true">
+            <div class="b-row b-th">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="b-row b-td">
+              <span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span>
+            </div>
+            <div class="b-row b-td">
+              <span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span>
+            </div>
+            <div class="b-row b-td">
+              <span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span>
+            </div>
+            <div class="b-row b-td">
+              <span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span
+              ><span class="b-cell"></span><span class="b-cell"></span><span class="b-cell"></span>
+            </div>
+          </div>
+          <p class="b-foot">数据默认只存在本机浏览器，不上传服务器。</p>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
